@@ -8,13 +8,12 @@ import {
   BookOpen, 
   GraduationCap,
   Menu,
-  X,
   ChevronRight
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
+import { AppProvider } from './context/AppContext';
 
 // Pages
 import Dashboard from './pages/Dashboard';
@@ -43,7 +42,6 @@ const Layout = ({ children }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
 
-  // Close mobile menu on route change
   useEffect(() => {
     setIsMobileOpen(false);
   }, [location]);
@@ -107,7 +105,6 @@ const Layout = ({ children }) => {
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1">
-            {/* Breadcrumb-like header */}
             <div className="flex items-center text-sm text-muted-foreground">
               <span className="font-medium text-foreground">ChronoGen</span>
               <ChevronRight className="mx-2 h-4 w-4" />
@@ -130,16 +127,18 @@ const Layout = ({ children }) => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/setup" element={<InputWizard />} />
-          <Route path="/timetable" element={<TimetableView />} />
-        </Routes>
-      </Layout>
-      <Toaster />
-    </BrowserRouter>
+    <AppProvider>
+      <BrowserRouter>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/setup" element={<InputWizard />} />
+            <Route path="/timetable" element={<TimetableView />} />
+          </Routes>
+        </Layout>
+        <Toaster />
+      </BrowserRouter>
+    </AppProvider>
   );
 }
 

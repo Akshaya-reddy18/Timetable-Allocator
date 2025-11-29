@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { 
   Plus, 
   Trash2, 
-  Save, 
   ArrowRight, 
   Check,
   AlertCircle
@@ -17,26 +16,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-
-// Mock Data Store (In a real app, this would be Context or Redux)
-const INITIAL_CLASSES = [
-  { id: '3A', name: '3A', subjects: ['DBMS', 'CN', 'OS', 'Maths'] },
-  { id: '3B', name: '3B', subjects: ['DBMS', 'CN', 'OS', 'Maths'] },
-];
-
-const INITIAL_FACULTY = [
-  { id: 1, name: 'Prof. Ramesh', subject: 'DBMS', class: '3A', type: 'Theory', hours: 4 },
-  { id: 2, name: 'Prof. Suresh', subject: 'CN', class: '3A', type: 'Theory', hours: 4 },
-  { id: 3, name: 'Dr. Priya', subject: 'OS', class: '3A', type: 'Lab', hours: 3 },
-];
+import { useAppContext } from '../context/AppContext';
 
 export default function InputWizard() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const currentTab = searchParams.get('tab') || 'classes';
 
-  const [classes, setClasses] = useState(INITIAL_CLASSES);
-  const [faculty, setFaculty] = useState(INITIAL_FACULTY);
+  const { classes, faculty, addClass: addClassToCtx, addFaculty: addFacultyToCtx, removeFaculty: removeFacultyFromCtx } = useAppContext();
   
   // Form States
   const [newClass, setNewClass] = useState('');
@@ -46,30 +33,25 @@ export default function InputWizard() {
     setSearchParams({ tab: value });
   };
 
-  const addClass = () => {
+  const handleAddClass = () => {
     if (!newClass) return;
     if (classes.find(c => c.name === newClass)) {
       toast.error("Class already exists");
       return;
     }
-    setClasses([...classes, { id: newClass, name: newClass, subjects: [] }]);
+    addClassToCtx(newClass);
     setNewClass('');
     toast.success(`Class ${newClass} added`);
   };
 
-  const addFaculty = () => {
+  const handleAddFaculty = () => {
     if (!newFaculty.name || !newFaculty.subject || !newFaculty.class) {
       toast.error("Please fill all fields");
       return;
     }
-    setFaculty([...faculty, { ...newFaculty, id: Date.now() }]);
+    addFacultyToCtx(newFaculty);
     setNewFaculty({ name: '', subject: '', class: '', type: 'Theory', hours: 4 });
     toast.success("Faculty assigned successfully");
-  };
-
-  const removeFaculty = (id) => {
-    setFaculty(faculty.filter(f => f.id !== id));
-    toast.success("Faculty removed");
   };
 
   return (
@@ -106,7 +88,7 @@ export default function InputWizard() {
                     onChange={(e) => setNewClass(e.target.value)}
                   />
                 </div>
-                <Button className="mt-auto" onClick={addClass}>
+                <Button className="mt-auto" onClick={handleAddClass}>
                   <Plus className="mr-2 h-4 w-4" /> Add Class
                 </Button>
               </div>
@@ -151,7 +133,7 @@ export default function InputWizard() {
           </Card>
         </TabsContent>
 
-        {/* SUBJECTS TAB (Simplified for Prototype) */}
+        {/* SUBJECTS TAB */}
         <TabsContent value="subjects" className="mt-6 space-y-6">
           <Card>
             <CardHeader>
@@ -230,7 +212,7 @@ export default function InputWizard() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button onClick={addFaculty}>
+                <Button onClick={handleAddFaculty}>
                   <Plus className="mr-2 h-4 w-4" /> Assign
                 </Button>
               </div>
@@ -262,7 +244,7 @@ export default function InputWizard() {
                         </TableCell>
                         <TableCell>{f.hours}</TableCell>
                         <TableCell className="text-right">
-                          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => removeFaculty(f.id)}>
+                          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => removeFacultyFromCtx(f.id)}>
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </TableCell>

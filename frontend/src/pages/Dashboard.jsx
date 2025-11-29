@@ -3,16 +3,17 @@ import {
   Users, 
   BookOpen, 
   GraduationCap, 
-  AlertTriangle, 
   CheckCircle2,
   ArrowRight,
-  CalendarClock
+  CalendarClock,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../context/AppContext';
 
-const StatCard = ({ title, value, icon: Icon, description, trend }) => (
+const StatCard = ({ title, value, icon: Icon, description }) => (
   <Card>
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
       <CardTitle className="text-sm font-medium">
@@ -31,6 +32,7 @@ const StatCard = ({ title, value, icon: Icon, description, trend }) => (
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const { classes, faculty, subjects } = useAppContext();
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-500">
@@ -49,19 +51,19 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard 
           title="Total Classes" 
-          value="12" 
+          value={classes.length} 
           icon={GraduationCap} 
           description="Active sections configured"
         />
         <StatCard 
           title="Total Faculty" 
-          value="24" 
+          value={faculty.length} 
           icon={Users} 
-          description="Across 6 departments"
+          description="Across departments"
         />
         <StatCard 
           title="Subjects" 
-          value="48" 
+          value={subjects.length} 
           icon={BookOpen} 
           description="Theory and Lab courses"
         />
